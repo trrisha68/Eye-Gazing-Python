@@ -12,7 +12,7 @@ RAMP=" .:-=+*#%@"
 HIDE_BLACKOUTS=True
 
 def find_box(path):
-  cap=cv2.VIDEOCAPTURE(path)
+  cap = cv2.VideoCapture(path)
   y0= x0 = 10**9
   y1= x1 =0
   n=0
@@ -24,8 +24,8 @@ def find_box(path):
       g= cv2.cvtColor(f, cv2.COLOR_BGR2GRAY)
       ys, xs = np.where(g>12)
       if len(ys):
-        y0, y1= min(y0, ys.min()).max(y1, ys.max())
-        x0, x1= min(x0, xs.min()).max(x1, xs.max())
+        y0, y1= min(y0, ys.min()),max(y1, ys.max())
+        x0, x1= min(x0, xs.min()),max(x1, xs.max())
     n+=1
   return y0, y1+1, x0,x1+1
 
@@ -41,7 +41,7 @@ def load_frames(path):
       break
     g= cv2.cvtColor(f[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
     bright.append(g.mean())
-    small = cv2.resize(g,(COLS,rows), interpolation = cv2.INTER_ARE)
+    small = cv2.resize(g,(COLS,rows), interpolation = cv2.INTER_AREA)
     raw.append(small.astype(np.float32))
 
 
@@ -55,7 +55,7 @@ def load_frames(path):
     if HIDE_BLACKOUTS and is_dark and last is not None:
       frames.append(last)
       continue
-    g= np.clip(g - lo)/ max((hi- lo,1), 0, 1)
+    g = np.clip((g - lo) / max(hi - lo, 1), 0, 1)
     last= (g* (len(RAMP)-1)).astype(int).tolist()
     frames.append(last)
   return frames, fps, rows
@@ -64,8 +64,8 @@ def load_frames(path):
 def main():
   pygame.init()
   frames, fps, rows = load_frames(VIDEO)
-  font= pygame.font.SysFont("consolas,menlo, dejavusansmono",FONT_SIZE="11")
-  cw, ch = font.size("M")[0], font.get_linsize()
+  font = pygame.font.SysFont("consolas,menlo,dejavusansmono",11)
+  cw, ch = font.size("M")[0], font.get_linesize()
   screen = pygame.display.set_mode((COLS * cw, rows* ch))
   pygame.display.set_caption("ASCII Eyes")
   glyphs = [font.render(c,True, INK) for c in RAMP]
@@ -75,6 +75,7 @@ def main():
   clock = pygame.time.Clock()
   start = pygame.time.get_ticks()
 
+  running = True
   while running:
     for e in pygame.event.get():
       if e.type == pygame.QUIT:
