@@ -1,4 +1,3 @@
-```python
 # Import required libraries
 import pygame  # Used to create the animation window
 import cv2     # Used to read and process the video
@@ -249,4 +248,4 @@ def main():
 # Run the main function when this file is executed directly
 if __name__ == "__main__":
     main()
-```
+
